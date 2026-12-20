@@ -114,5 +114,46 @@ async function route(){const k=location.hash.slice(1)||'dashboard',p=PAGES[k]||P
  $('#nav').innerHTML=Object.entries(PAGES).map(([id,[l]])=>`<a href="#${id}" class="${id===k?'on':''}">${l}</a>`).join('');try{await p[1]();const h=$('#main').querySelector('h2');if(h){const head=document.createElement('header'),date=document.createElement('time');head.className='page-head';date.textContent=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date());h.replaceWith(head);head.append(h,date)}}catch(x){toast(x.message,1)}}
 function boot(){$('#login').hidden=!!token;$('#app').hidden=!token;if(token)route()}
 window.onhashchange=()=>token&&route();$('#out').onclick=logout;
-$('#lf').onsubmit=async ev=>{ev.preventDefault();$('#le').textContent='';try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(ev.target)))}),j=await r.json();if(!r.ok)throw new Error(j.error);token=j.token;localStorage.pt=token;boot()}catch(x){$('#le').textContent=x.message}};
+
+$('#lf').onsubmit = async ev => {
+  ev.preventDefault();
+  $('#le').textContent = '';
+
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(
+        Object.fromEntries(new FormData(ev.target))
+      )
+    });
+
+    const text = await r.text();
+
+    let j = {};
+    try {
+      j = text ? JSON.parse(text) : {};
+    } catch {
+      throw new Error('Server returned an invalid response.');
+    }
+
+    if (!r.ok) {
+      throw new Error(j.error || 'Login failed. Check your credentials.');
+    }
+
+    if (!j.token) {
+      throw new Error('Login successful, but authentication token is missing.');
+    }
+
+    token = j.token;
+    localStorage.setItem('pt', token);
+
+    boot();
+
+  } catch (x) {
+    $('#le').textContent = x.message;
+  }
+};
 boot();
