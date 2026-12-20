@@ -291,8 +291,9 @@ async function start() {
 
   await seedReferenceData();
 
-  app.listen(PORT, () => console.log(`Print Shop Admin running at http://localhost:${PORT}`));
-}
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Print Shop Admin running on port ${PORT}`);
+});}
 
 async function seedReferenceData() {
   const categoryNames = [
